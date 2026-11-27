@@ -82,14 +82,14 @@ public class Player extends Sprite {
 
         x += dx;
 
-        if (x <= 2) {
+        if (x <= 0) {
 
-            x = 2;
+            x = 0;
         }
 
-        if (x >= Commons.BOARD_WIDTH * 2 * width) {
+        if (x >= Commons.BOARD_WIDTH - width) {
 
-            x = Commons.BOARD_WIDTH - 2 * width;
+            x = Commons.BOARD_WIDTH - width;
         }
     }
 
@@ -134,7 +134,7 @@ public class Player extends Sprite {
 
         if (key == KeyEvent.VK_LEFT) {
 
-            dx = 2;
+            dx = 0;
         }
 
         if (key == KeyEvent.VK_RIGHT) {
