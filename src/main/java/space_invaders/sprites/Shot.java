@@ -52,8 +52,8 @@ public class Shot extends Sprite {
         setImage(ii.getImage());
 
         setX(x + H_SPACE);
-
-        setY(y * V_SPACE);
+    // y debe de ser y - v_Space, no y * v_space
+        setY(y - V_SPACE);
     }
 }
 
