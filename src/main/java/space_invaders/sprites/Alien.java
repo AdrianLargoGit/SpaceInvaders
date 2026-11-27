@@ -44,19 +44,22 @@ public class Alien extends Sprite {
      * y su posición es válida dentro del tablero de juego.</dd></dl>
      */
      private void initAlien(int x, int y) {
-
+        //Se añade else para que sean else if tanto a x como a y,
+         // añadiendo un último else para que haga ese else
         if (x> Commons.BOARD_WIDTH){
             this.x = Commons.BOARD_WIDTH;
-        } if (x<0){
+        } else if (x<0){
             this.x = 0;
-        } if (y> Commons.BOARD_HEIGHT){
-            this.y = Commons.BOARD_HEIGHT;
-        } if (y<0){
-            this.y=0;
-        }
-        else
+        } else
         {
             this.x = x;
+        }
+        if (y> Commons.BOARD_HEIGHT){
+            this.y = Commons.BOARD_HEIGHT;
+        } else if (y<0){
+            this.y=0;
+        } else
+        {
             this.y = y;
         }
 
@@ -129,13 +132,23 @@ public class Alien extends Sprite {
         private void initBomb(int x, int y) {
 
             setDestroyed(true);
+            //Se añaden ifs para contemplar el -1 y se cambia x por this.x+x en el if, porque es lo necesario.
+            // además se hace lo que en el anterior método initAlien para que x no dependa de y ni viceversa
+            if ((this.x+x)<= Commons.BOARD_WIDTH) {
+                if (x>=0){
+                    this.x += x;
+                }
 
-            if (x<= Commons.BOARD_WIDTH && y<= Commons.BOARD_HEIGHT) {
-                this.x += x;
-                this.y += y;
             } else
             {
                 this.x = Commons.BOARD_WIDTH;
+            }
+            if ((this.y+y)<= Commons.BOARD_HEIGHT){
+                if (y>=0){
+                    this.y += y;
+                }
+            }else
+            {
                 this.y = Commons.BOARD_HEIGHT;
             }
 
