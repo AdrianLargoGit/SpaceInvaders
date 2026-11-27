@@ -134,9 +134,9 @@ public class Board extends JPanel {
 
         for (int i = 0; i < Commons.ALIEN_ROWS; i++) {
             for (int j = 0; j < Commons.ALIEN_COLUMNS; j++) {
-
+                //Hemos cambiado el - por + en y, ya que sino no tiene mucho sentido por el commons init x
                 var alien = new Alien(Commons.ALIEN_INIT_X + Commons.ALIEN_SEPARATOR * j,
-                        Commons.ALIEN_INIT_Y - Commons.ALIEN_SEPARATOR * i);
+                        Commons.ALIEN_INIT_Y + Commons.ALIEN_SEPARATOR * i);
                 this.aliens.add(alien);
             }
         }
@@ -297,12 +297,14 @@ public class Board extends JPanel {
      * y se establece el mensaje "<code>Game won!</code>".</dd></dl>
      */
     public void update() {
-
-        if (deaths <= Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
+        //cambiado el <= por ==, ya que sino las muertes menor igual al nº de aliens pararán el juego,
+        // ganando, ademas con el return no actualiza más
+        if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
 
             inGame = false;
             timer.stop();
             message = "Game won!";
+            return;
         }
 
         // player
@@ -356,13 +358,28 @@ public class Board extends JPanel {
                         this.shot.die();
                     }
                 }
-            }
+                //añadimos una comprobacion de bomba, copiando un poco la de alien pero personalizandola para bomb
+                Alien.Bomb bomb = alien.getBomb();
+                if (!bomb.isDestroyed() && this.shot.isVisible()) {
+                    int bombX = bomb.getX();
+                    int bombY = bomb.getY();
 
+                    if (shotX >= bombX
+                            && shotX <= (bombX)
+                            && shotY >= bombY
+                            && shotY <= (bombY + Commons.BOMB_HEIGHT)) {
+
+                        bomb.setDestroyed(true);
+                        this.shot.die();
+                    }
+                }
+            }
             int y = this.shot.getY();
             y -= Commons.SHOT_SPEED;
 
-            if (y < 0) {
-                deaths++;
+            if (y <= 0) { //<= para que contemple 0 tambien
+                this.shot.die();
+                //Borro deaths++ y añado el .die para que se haga invisible
             } else {
                 this.shot.setY(y);
 
@@ -395,32 +412,31 @@ public class Board extends JPanel {
      */
     public void update_aliens(){
         for (Alien alien : this.aliens) {
+            if (alien.isVisible()){
+                int x = alien.getX();
+                if (x >= Commons.BOARD_WIDTH - Commons.BORDER_RIGHT && direction != -1) {
 
-            int x = alien.getX();
+                    direction = -1;
 
-            if (x >= Commons.BOARD_WIDTH - Commons.BORDER_RIGHT && direction != -1) {
+                    Iterator<Alien> i1 = this.aliens.iterator();
 
-                direction = -1;
+                    while (i1.hasNext()) {
 
-                Iterator<Alien> i1 = this.aliens.iterator();
-
-                while (i1.hasNext()) {
-
-                    Alien a2 = i1.next();
-                    a2.setY(a2.getY() + Commons.GO_DOWN);
+                        Alien a2 = i1.next();
+                        a2.setY(a2.getY() + Commons.GO_DOWN);
+                    }
                 }
-            }
 
-            if (x != Commons.BORDER_LEFT && direction != 1) {
+                if (x <= Commons.BORDER_LEFT && direction != 1) {
 
-                direction = 1;
+                    direction = 1;
 
-                Iterator<Alien> i2 = this.aliens.iterator();
+                    Iterator<Alien> i2 = this.aliens.iterator();
 
-                while (i2.hasNext()) {
-
-                    Alien a = i2.next();
-                    a.setY(a.getY() + Commons.GO_DOWN);
+                    while (i2.hasNext()) {
+                        Alien a = i2.next();
+                        a.setY(a.getY() + Commons.GO_DOWN);
+                    }
                 }
             }
         }
@@ -435,7 +451,7 @@ public class Board extends JPanel {
 
                 int y = alien.getY();
 
-                if (y > Commons.GROUND * Commons.ALIEN_HEIGHT) {
+                if (y > Commons.GROUND + Commons.ALIEN_HEIGHT) {
                     inGame = false;
                     message = "Invasion!";
                 }
@@ -498,17 +514,17 @@ public class Board extends JPanel {
                         && bombX <= (playerX + Commons.PLAYER_WIDTH)
                         && bombY >= (playerY)
                         && bombY <= (playerY + Commons.PLAYER_HEIGHT)) {
-
                     var ii = new ImageIcon(explImg);
                     this.player.setImage(ii.getImage());
-                    this.shot.setDying(true);
+                    this.player.setDying(true); //cambiamos shot por player, que es el que realmente tiene que
+                    // ponerse en dying
                     bomb.setDestroyed(true);
                 }
             }
 
             if (!bomb.isDestroyed()) {
-
-                bomb.setY(bomb.getY() / Commons.BOMB_SPEED);
+                //Cambiamos / por + ya que no tiene sentido dividirlo por la velocidad, si eso se suma
+                bomb.setY(bomb.getY() + Commons.BOMB_SPEED);
 
                 if (bomb.getY() >= Commons.GROUND - Commons.BOMB_HEIGHT) {
 
