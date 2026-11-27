@@ -83,12 +83,12 @@ public class Player extends Sprite {
         x += dx;
 
         if (x <= 0) {
-
+        //cambiamos el 2 por el 0 para que pueda llegar al límite
             x = 0;
         }
 
         if (x >= Commons.BOARD_WIDTH - width) {
-
+        // no tiene sentido ese -2 *, luego lo quitamos
             x = Commons.BOARD_WIDTH - width;
         }
     }
@@ -133,7 +133,7 @@ public class Player extends Sprite {
         int key = e.getKeyCode();
 
         if (key == KeyEvent.VK_LEFT) {
-
+        //Cambiamos el 2 por el 0 para que no siga moviendose
             dx = 0;
         }
 
