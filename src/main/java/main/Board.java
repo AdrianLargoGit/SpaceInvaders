@@ -412,6 +412,7 @@ public class Board extends JPanel {
      */
     public void update_aliens(){
         for (Alien alien : this.aliens) {
+            //Lo envolvemos si el alien es visible para que no se ejecute si no está
             if (alien.isVisible()){
                 int x = alien.getX();
                 if (x >= Commons.BOARD_WIDTH - Commons.BORDER_RIGHT && direction != -1) {
@@ -426,7 +427,7 @@ public class Board extends JPanel {
                         a2.setY(a2.getY() + Commons.GO_DOWN);
                     }
                 }
-
+                //Cambiamos ! por < para comprobar correctamente cuando cruza un limite
                 if (x <= Commons.BORDER_LEFT && direction != 1) {
 
                     direction = 1;
@@ -450,7 +451,7 @@ public class Board extends JPanel {
             if (alien.isVisible()) {
 
                 int y = alien.getY();
-
+                //Cambiamos el * por el + para que no se vaya tanto para que haya invasion
                 if (y > Commons.GROUND + Commons.ALIEN_HEIGHT) {
                     inGame = false;
                     message = "Invasion!";
