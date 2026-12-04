@@ -298,13 +298,12 @@ public class Board extends JPanel {
      */
     public void update() {
         //cambiado el <= por ==, ya que sino las muertes menor igual al nº de aliens pararán el juego,
-        // ganando, ademas con el return no actualiza más
+        // ganando
         if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
 
             inGame = false;
             timer.stop();
             message = "Game won!";
-            return;
         }
 
         // player
