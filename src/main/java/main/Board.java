@@ -373,15 +373,17 @@ public class Board extends JPanel {
                     }
                 }
             }
-            int y = this.shot.getY();
-            y -= Commons.SHOT_SPEED;
+            if (this.shot.isVisible()){
+                int y = this.shot.getY();
+                y -= Commons.SHOT_SPEED;
 
-            if (y <= 0) { //<= para que contemple 0 tambien
-                this.shot.die();
-                //Borro deaths++ y añado el .die para que se haga invisible
-            } else {
-                this.shot.setY(y);
+                if (y <= 0) { //<= para que contemple 0 tambien
+                    this.shot.die();
+                    //Borro deaths++ y añado el .die para que se haga invisible
+                } else {
+                    this.shot.setY(y);
 
+                }
             }
         }
     }
