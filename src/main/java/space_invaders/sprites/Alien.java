@@ -132,25 +132,24 @@ public class Alien extends Sprite {
         private void initBomb(int x, int y) {
 
             setDestroyed(true);
-            //Se añaden ifs para contemplar el -1 y se cambia x por this.x+x en el if, porque es lo necesario.
-            // además se hace lo que en el anterior método initAlien para que x no dependa de y ni viceversa
-            if ((this.x+x)<= Commons.BOARD_WIDTH) {
-                if (x>=0){
-                    this.x += x;
-                }
-
+            //se hace lo que en el anterior método initAlien para que x no dependa de y ni viceversa
+            if (x> Commons.BOARD_WIDTH){
+                this.x = Commons.BOARD_WIDTH;
+            } else if (x<0){
+                this.x = 0;
             } else
             {
-                this.x = Commons.BOARD_WIDTH;
+                this.x = x;
             }
-            if ((this.y+y)<= Commons.BOARD_HEIGHT){
-                if (y>=0){
-                    this.y += y;
-                }
-            }else
-            {
+            if (y> Commons.BOARD_HEIGHT){
                 this.y = Commons.BOARD_HEIGHT;
+            } else if (y<0){
+                this.y=0;
+            } else
+            {
+                this.y = y;
             }
+
 
             var bombImg = "src/main/resources/images/bomb.png";
             var ii = new ImageIcon(bombImg);
