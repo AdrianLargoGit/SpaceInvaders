@@ -373,7 +373,7 @@ public class Board extends JPanel {
                     }
                 }
             }
-            if (this.shot.isVisible()){
+            if (this.shot.isVisible()){ //por si ya se ha invisibilizado, que no cuente
                 int y = this.shot.getY();
                 y -= Commons.SHOT_SPEED;
 
