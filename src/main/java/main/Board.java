@@ -514,7 +514,7 @@ public class Board extends JPanel {
 
                 if (bombX >= (playerX)
                         && bombX <= (playerX + Commons.PLAYER_WIDTH)
-                        && bombY+Commons.BOMB_HEIGHT >= (playerY) //Para que el limite de Y de la imagen de la bomba cuente
+                        && bombY >= (playerY)
                         && bombY <= (playerY + Commons.PLAYER_HEIGHT)) {
                     var ii = new ImageIcon(explImg);
                     this.player.setImage(ii.getImage());
