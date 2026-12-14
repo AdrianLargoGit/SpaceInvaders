@@ -134,7 +134,7 @@ public class Board extends JPanel {
 
         for (int i = 0; i < Commons.ALIEN_ROWS; i++) {
             for (int j = 0; j < Commons.ALIEN_COLUMNS; j++) {
-                //Hemos cambiado el - por + en y, ya que sino se pondrian para la izquierda en lugar de centrarse
+                //Hemos cambiado el - por + en y, ya que sino se pondrian para la arriba en lugar de abajo
                 var alien = new Alien(Commons.ALIEN_INIT_X + Commons.ALIEN_SEPARATOR * j,
                         Commons.ALIEN_INIT_Y + Commons.ALIEN_SEPARATOR * i);
                 this.aliens.add(alien);
