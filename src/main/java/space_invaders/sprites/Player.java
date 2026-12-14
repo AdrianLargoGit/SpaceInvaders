@@ -80,16 +80,14 @@ public class Player extends Sprite {
      */
     public void act() {
 
-        x += dx;
-
-        if (x <= 0) {
+        if (x+dx <= 0) {
         //cambiamos el 2 por el 0 para que pueda llegar al límite
             x = 0;
-        }
-
-        if (x >= Commons.BOARD_WIDTH - width) {
+        } else if (x+dx >= Commons.BOARD_WIDTH - width) {
         // no tiene sentido ese -2 *, luego lo quitamos
             x = Commons.BOARD_WIDTH - width;
+        } else { //ponemos este else para que solo cambie una vez se sabe que se puede mover
+            x += dx;
         }
     }
 
