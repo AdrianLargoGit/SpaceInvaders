@@ -134,7 +134,7 @@ public class Board extends JPanel {
 
         for (int i = 0; i < Commons.ALIEN_ROWS; i++) {
             for (int j = 0; j < Commons.ALIEN_COLUMNS; j++) {
-                //Hemos cambiado el - por + en y, ya que sino no tiene mucho sentido por el commons init x
+                //Hemos cambiado el - por + en y, ya que sino se pondrian para la izquierda en lugar de centrarse
                 var alien = new Alien(Commons.ALIEN_INIT_X + Commons.ALIEN_SEPARATOR * j,
                         Commons.ALIEN_INIT_Y + Commons.ALIEN_SEPARATOR * i);
                 this.aliens.add(alien);
@@ -450,7 +450,7 @@ public class Board extends JPanel {
             if (alien.isVisible()) {
 
                 int y = alien.getY();
-                //Cambiamos el * por el + para que no se vaya tanto para que haya invasion
+                //Cambiamos el * por el + como en la documentacion
                 if (y > Commons.GROUND + Commons.ALIEN_HEIGHT) {
                     inGame = false;
                     message = "Invasion!";
@@ -512,7 +512,7 @@ public class Board extends JPanel {
 
                 if (bombX >= (playerX)
                         && bombX <= (playerX + Commons.PLAYER_WIDTH)
-                        && bombY >= (playerY)
+                        && bombY+Commons.BOMB_HEIGHT >= (playerY) //Para que el limite de Y de la imagen de la bomba cuente
                         && bombY <= (playerY + Commons.PLAYER_HEIGHT)) {
                     var ii = new ImageIcon(explImg);
                     this.player.setImage(ii.getImage());
