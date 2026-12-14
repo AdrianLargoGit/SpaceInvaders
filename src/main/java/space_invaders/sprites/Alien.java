@@ -48,16 +48,20 @@ public class Alien extends Sprite {
          // añadiendo un último else para que haga ese else
         if (x> Commons.BOARD_WIDTH){
             this.x = Commons.BOARD_WIDTH;
+            x=Commons.BOARD_WIDTH; //ponemos esto para luego crear bien la bomba, donde debería
         } else if (x<0){
             this.x = 0;
+            x=0;
         } else
         {
             this.x = x;
         }
         if (y> Commons.BOARD_HEIGHT){
             this.y = Commons.BOARD_HEIGHT;
+            y=Commons.BOARD_HEIGHT;
         } else if (y<0){
             this.y=0;
+            y=0;
         } else
         {
             this.y = y;
