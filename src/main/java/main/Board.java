@@ -304,7 +304,9 @@ public class Board extends JPanel {
     public void update() {
         //hemos cambiado <= por == para declarar la victoria solo al alcanzar
         // el número de aliens que hay que eliminar. Antes también se ganaba con menos bajas
-        // incluso al empezar con 0.
+        // incluso al empezar con 0. Ademas incluimos if(!inGame) return para que no se
+        // haga una actualizacion fuera de la partida.
+        if(!inGame) return;
         if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
 
             inGame = false;
