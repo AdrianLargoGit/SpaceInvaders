@@ -79,14 +79,16 @@ public class Player extends Sprite {
      * y permanece dentro de los límites del tablero de juego.</dd></dl>
      */
     public void act() {
-
+        //ahora comprobamos la posición que tendría la nave después de moverse con x + dx.
+        // El límite izquierdo pasa de 2 a 0 para permitir llegar al borde.
+        // En el derecho sustituimos BOARD_WIDTH * 2 * width y BOARD_WIDTH - 2 * width
+        // por BOARD_WIDTH - width. Solo sumamos dx cuando la nueva posición
+        // queda dentro de ambos límites.
         if (x+dx <= 0) {
-        //cambiamos el 2 por el 0 para que pueda llegar al límite
             x = 0;
         } else if (x+dx >= Commons.BOARD_WIDTH - width) {
-        // no tiene sentido ese -2 *, luego lo quitamos
             x = Commons.BOARD_WIDTH - width;
-        } else { //ponemos este else para que solo cambie una vez se sabe que se puede mover
+        } else {
             x += dx;
         }
     }
@@ -131,7 +133,8 @@ public class Player extends Sprite {
         int key = e.getKeyCode();
 
         if (key == KeyEvent.VK_LEFT) {
-        //Cambiamos el 2 por el 0 para que no siga moviendose
+            //hemos cambiado dx de 2 a 0 al soltar la flecha izquierda. Antes al soltarla
+            // la nave empezaba a moverse hacia la derecha y ahora se detiene.
             dx = 0;
         }
 

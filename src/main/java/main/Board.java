@@ -134,7 +134,9 @@ public class Board extends JPanel {
 
         for (int i = 0; i < Commons.ALIEN_ROWS; i++) {
             for (int j = 0; j < Commons.ALIEN_COLUMNS; j++) {
-                //Hemos cambiado el - por + en y, ya que sino se pondrian para la arriba en lugar de abajo
+                //Hemos cambiado la resta por una suma al calcular la coordenada Y.
+                //Como Y aumenta hacia abajo, cada fila debe aparecer debajo de la anterior.
+                // Antes se generaban coordenadas negativas que acababan corregidas a 0.
                 var alien = new Alien(Commons.ALIEN_INIT_X + Commons.ALIEN_SEPARATOR * j,
                         Commons.ALIEN_INIT_Y + Commons.ALIEN_SEPARATOR * i);
                 this.aliens.add(alien);
@@ -143,6 +145,9 @@ public class Board extends JPanel {
 
         this.player = new Player();
         this.shot = new Shot();
+        //dejamos inactivo el disparo inicial porque todavía no se ha pulsado espacio.
+        // Antes se creaba visible y bloqueaba el primer disparo hasta que desaparecía.
+        this.shot.die();
     }
 
     /**
@@ -297,8 +302,9 @@ public class Board extends JPanel {
      * y se establece el mensaje "<code>Game won!</code>".</dd></dl>
      */
     public void update() {
-        //cambiado el <= por ==, ya que sino las muertes menor igual al nº de aliens pararán el juego,
-        // ganando
+        //hemos cambiado <= por == para declarar la victoria solo al alcanzar
+        // el número de aliens que hay que eliminar. Antes también se ganaba con menos bajas
+        // incluso al empezar con 0.
         if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
 
             inGame = false;
@@ -357,7 +363,9 @@ public class Board extends JPanel {
                         this.shot.die();
                     }
                 }
-                //añadimos una comprobacion de bomba, copiando un poco la de alien pero personalizandola para bomb
+                //hemos añadido la colisión entre el disparo y una bomba activa como dice la
+                // documentacion. Cuando se encuentran destruimos la bomba y
+                // hacemos desaparecer el disparo.
                 Alien.Bomb bomb = alien.getBomb();
                 if (!bomb.isDestroyed() && this.shot.isVisible()) {
                     int bombX = bomb.getX();
@@ -373,13 +381,17 @@ public class Board extends JPanel {
                     }
                 }
             }
-            if (this.shot.isVisible()){ //por si ya se ha invisibilizado, que no cuente
+            if (this.shot.isVisible()){ // Comprobamos de nuevo si el disparo sigue visible
+                // antes de moverlo. Si ya ha desaparecido por una colisión
+                // no actualizamos su posición.
                 int y = this.shot.getY();
                 y -= Commons.SHOT_SPEED;
 
-                if (y <= 0) { //<= para que contemple 0 tambien
+                if (y <= 0) {
+                    //hemos cambiado y < 0 por y <= 0 para incluir el límite superior.
+                    // También sustituimos deaths++ por shot.die(). Salir de la pantalla
+                    // debe eliminar el disparo (invisible) no contar como un alien destruido.
                     this.shot.die();
-                    //Borro deaths++ y añado el .die para que se haga invisible
                 } else {
                     this.shot.setY(y);
 
@@ -413,7 +425,8 @@ public class Board extends JPanel {
      */
     public void update_aliens(){
         for (Alien alien : this.aliens) {
-            //Lo envolvemos si el alien es visible para que no se ejecute si no está
+            //hemos añadido la comprobación de visibilidad para que un alien ya eliminado
+            // no provoque cambios de dirección ni descensos de la formación.
             if (alien.isVisible()){
                 int x = alien.getX();
                 if (x >= Commons.BOARD_WIDTH - Commons.BORDER_RIGHT && direction != -1) {
@@ -428,7 +441,9 @@ public class Board extends JPanel {
                         a2.setY(a2.getY() + Commons.GO_DOWN);
                     }
                 }
-                //Cambiamos ! por < para comprobar correctamente cuando cruza un limite
+                //hemos cambiado x != BORDER_LEFT por x <= BORDER_LEFT. Antes se
+                // podía girar simplemente por no estar exactamente en el borde.
+                // Ahora se gira al alcanzarlo o sobrepasarlo mientras se avanza hacia la izquierda.
                 if (x <= Commons.BORDER_LEFT && direction != 1) {
 
                     direction = 1;
@@ -452,7 +467,9 @@ public class Board extends JPanel {
             if (alien.isVisible()) {
 
                 int y = alien.getY();
-                //Cambiamos el * por el + como en la documentacion
+                // Hemos cambiado * por + siguiendo
+                // el límite indicado en la documentación. Conservamos el > porque la
+                // invasión se produce al superar ese límite.
                 if (y > Commons.GROUND + Commons.ALIEN_HEIGHT) {
                     inGame = false;
                     message = "Invasion!";
@@ -518,14 +535,18 @@ public class Board extends JPanel {
                         && bombY <= (playerY + Commons.PLAYER_HEIGHT)) {
                     var ii = new ImageIcon(explImg);
                     this.player.setImage(ii.getImage());
-                    this.player.setDying(true); //cambiamos shot por player, que es el que realmente tiene que
-                    // ponerse en dying
+                    //hemos cambiado shot por player al activar el estado dying. La bomba
+                    // ha alcanzado a la nave por lo que quien debe explotar es el jugador,
+                    // no su disparo.
+                    this.player.setDying(true);
                     bomb.setDestroyed(true);
                 }
             }
 
             if (!bomb.isDestroyed()) {
-                //Cambiamos / por + ya que no tiene sentido dividirlo por la velocidad, si eso se suma
+                //hemos sustituido la división por una suma para que la bomba descienda.
+                // Como BOMB_SPEED vale 1, antes al dividir su posición la dejaba inmóvil.
+                // Ahora su coordenada Y aumenta 1 en cada actualización.
                 bomb.setY(bomb.getY() + Commons.BOMB_SPEED);
 
                 if (bomb.getY() >= Commons.GROUND - Commons.BOMB_HEIGHT) {

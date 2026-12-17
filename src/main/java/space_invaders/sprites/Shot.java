@@ -52,7 +52,9 @@ public class Shot extends Sprite {
         setImage(ii.getImage());
 
         setX(x + H_SPACE);
-    // y debe de ser y - v_Space, no y * v_space ya que sería y*1=y
+        //hemos cambiado y * V_SPACE por y - V_SPACE. Como V_SPACE vale 1 antes el disparo
+        // aparecía a la misma altura que la nave. Ahora aparece un píxel por encima
+        // como indica la especificación.
         setY(y - V_SPACE);
     }
 }

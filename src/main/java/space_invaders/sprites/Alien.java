@@ -44,11 +44,14 @@ public class Alien extends Sprite {
      * y su posición es válida dentro del tablero de juego.</dd></dl>
      */
      private void initAlien(int x, int y) {
-        //Se añade else para que sean else if tanto a x como a y,
-         // añadiendo un último else para que haga ese else
+         //hemos separado las comprobaciones de X e Y para corregir cada coordenada
+         //de forma independiente. Antes el último else dependía solo de si Y era
+         // negativa y podía volver a asignar valores que ya habíamos corregido.
+         // Ahora los negativos pasan a 0 y los valores que se pasan al máximo de cada eje.
         if (x> Commons.BOARD_WIDTH){
             this.x = Commons.BOARD_WIDTH;
             x=Commons.BOARD_WIDTH; //ponemos esto para luego crear bien la bomba, donde debería
+            // con los valores corregidos
         } else if (x<0){
             this.x = 0;
             x=0;
@@ -136,7 +139,10 @@ public class Alien extends Sprite {
         private void initBomb(int x, int y) {
 
             setDestroyed(true);
-            //se hace lo que en el anterior método initAlien para que x no dependa de y ni viceversa
+            //hemos sustituido la comprobación conjunta por una comprobación para cada eje.
+            // Antes si una coordenada superaba el límite, las dos pasaban a su máximo
+            // y los valores negativos no se corregían. Ahora asignamos cada coordenada
+            // dentro de su intervalo sin acumularla con +=
             if (x> Commons.BOARD_WIDTH){
                 this.x = Commons.BOARD_WIDTH;
             } else if (x<0){
