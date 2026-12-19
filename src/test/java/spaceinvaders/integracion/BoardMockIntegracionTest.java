@@ -182,7 +182,35 @@ class BoardMockIntegracionTest {
                 () -> assertFalse(jugador.isVisible(), "drawPlayer debe llamar a player.die()"),
                 () -> assertFalse(board.isInGame(), "drawPlayer debe finalizar la partida tras morir el jugador")
         );
-        verify(gSpy, atLeastOnce()).drawImage(any(), anyInt(), anyInt(), eq(board));
+        verify(gSpy).drawImage(
+                eq(alien.getImage()),
+                eq(alien.getX()),
+                eq(alien.getY()),
+                eq(board)
+        );
+
+        verify(gSpy).drawImage(
+                eq(jugador.getImage()),
+                eq(jugador.getX()),
+                eq(jugador.getY()),
+                eq(board)
+        );
+
+        verify(gSpy).drawImage(
+                eq(disparo.getImage()),
+                eq(disparo.getX()),
+                eq(disparo.getY()),
+                eq(board)
+        );
+
+        Alien.Bomb bomba = alien.getBomb();
+
+        verify(gSpy).drawImage(
+                eq(bomba.getImage()),
+                eq(bomba.getX()),
+                eq(bomba.getY()),
+                eq(board)
+        );
         evidencia("INT-M05", "paintComponent ejecuta los 4 métodos draw* y propaga die() a Alien y Player");
     }
 
@@ -212,21 +240,101 @@ class BoardMockIntegracionTest {
     }
 
     @Test
-    @DisplayName("INT-M07: GameCycle ejecuta doGameCycle conectando Timer, update y componentes")
+    @DisplayName("INT-M07: el Timer ejecuta el ciclo completo y solicita repintado")
     void cicloDeJuegoDesdeTimer() {
+
+        detener(board);
+
+        BoardCiclo observado = enEdt(() -> {
+            BoardCiclo b = new BoardCiclo();
+            b.getTimer().stop();
+            b.eventos.clear();
+            return b;
+        });
+
+        board = observado;
+
         Player playerMock = mock(Player.class);
         board.setPlayer(playerMock);
         colocarAliens(board);
 
-        ActionListener[] listeners = board.getTimer().getActionListeners();
-        assertTrue(listeners.length > 0, "El Timer debe tener un ActionListener GameCycle");
+        ActionListener[] listeners =
+                board.getTimer().getActionListeners();
+
+        assertTrue(
+                listeners.length > 0,
+                "El Timer debe tener un ActionListener GameCycle"
+        );
 
         enEdt(() -> {
-            listeners[0].actionPerformed(new ActionEvent(board.getTimer(), ActionEvent.ACTION_PERFORMED, "tick"));
+            listeners[0].actionPerformed(
+                    new ActionEvent(
+                            board.getTimer(),
+                            ActionEvent.ACTION_PERFORMED,
+                            "tick"
+                    )
+            );
+
             return null;
         });
 
         verify(playerMock).act();
-        evidencia("INT-M07", "GameCycle.actionPerformed dispara doGameCycle -> update -> Player.act");
+
+        assertEquals(
+                java.util.List.of(
+                        "update",
+                        "shots",
+                        "aliens",
+                        "bomb",
+                        "repaint"
+                ),
+                observado.eventos
+        );
+
+        evidencia(
+                "INT-M07",
+                "El listener ejecuta update completo y solicita repaint al terminar"
+        );
+    }
+
+    static class BoardCiclo extends Board {
+
+        final java.util.List<String> eventos =
+                new java.util.ArrayList<>();
+
+        @Override
+        public void update() {
+            eventos.add("update");
+            super.update();
+        }
+
+        @Override
+        public void update_shots() {
+            eventos.add("shots");
+            super.update_shots();
+        }
+
+        @Override
+        public void update_aliens() {
+            eventos.add("aliens");
+            super.update_aliens();
+        }
+
+        @Override
+        public void update_bomb() {
+            eventos.add("bomb");
+            super.update_bomb();
+        }
+
+        @Override
+        public void repaint() {
+            // Swing puede llamar a repaint durante el constructor de JPanel,
+            // antes de que se inicialice la lista.
+            if (eventos != null) {
+                eventos.add("repaint");
+            }
+
+            super.repaint();
+        }
     }
 }

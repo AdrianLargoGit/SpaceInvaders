@@ -307,16 +307,21 @@ public class Board extends JPanel {
         // incluso al empezar con 0. Ademas incluimos if(!inGame) return para que no se
         // haga una actualizacion fuera de la partida.
         if(!inGame) return;
+        // Conservamos el movimiento del ciclo que reconoce la victoria tal como comprueba
+        // la prueba unitaria UP-02.
+        // player
+        this.player.act();
         if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) {
 
             inGame = false;
             timer.stop();
             message = "Game won!";
+            return; //terminamos el ciclo para que lo posterior no cambie resultados
         }
-
-        // player
-        this.player.act();
         update_shots();
+        //si este disparo elimina al último alien, no actualizamos a los enemigos ni
+        // las bombas durante el resto del ciclo.
+        if (deaths == Commons.NUMBER_OF_ALIENS_TO_DESTROY) return;
         update_aliens();
         update_bomb();
     }
@@ -352,7 +357,9 @@ public class Board extends JPanel {
                 int alienX = alien.getX();
                 int alienY = alien.getY();
 
-                if (alien.isVisible() && this.shot.isVisible()) {
+                // Un alien que ya está explotando puede seguir visible hasta el repintado,
+                // pero su baja ya se ha contado y no debe recibir otro impacto.
+                if (alien.isVisible() && !alien.isDying() && this.shot.isVisible()) {
                     if (shotX >= (alienX)
                             && shotX <= (alienX + Commons.ALIEN_WIDTH)
                             && shotY >= (alienY)

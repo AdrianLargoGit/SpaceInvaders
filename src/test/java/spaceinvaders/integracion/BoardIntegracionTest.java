@@ -49,6 +49,10 @@ class BoardIntegracionTest {
         assertNotSame(disparoAnterior, board.getShot());
         assertNotSame(formacionAnterior, board.getAliens());
         assertNotNull(board.getShot());
+        assertFalse(
+                board.getShot().isVisible(),
+                "El disparo inicial debe estar inactivo"
+        );
         assertEquals(Commons.ALIEN_ROWS * Commons.ALIEN_COLUMNS, board.getAliens().size());
         Set<Alien.Bomb> bombas = new HashSet<>();
 
@@ -63,6 +67,17 @@ class BoardIntegracionTest {
                         () -> assertEquals(alien.getY(), bomba.getY()),
                         () -> assertTrue(bomba.isDestroyed()),
                         () -> assertTrue(alien.isVisible())
+                );
+                assertEquals(
+                        Commons.ALIEN_INIT_X + Commons.ALIEN_SEPARATOR * columna,
+                        alien.getX(),
+                        "La coordenada X debe corresponder a su columna"
+                );
+
+                assertEquals(
+                        Commons.ALIEN_INIT_Y + Commons.ALIEN_SEPARATOR * fila,
+                        alien.getY(),
+                        "La coordenada Y debe corresponder a su fila"
                 );
             }
         }
@@ -148,8 +163,6 @@ class BoardIntegracionTest {
     @DisplayName("INT-B04: TAdapter crea Shot desde la posición del jugador y mantiene un único disparo")
     void disparoDesdeEntrada() {
         colocarAliens(board);
-        // El disparo sin inicializar de gameInit sale del tablero en el primer update.
-        actualizar(board);
         Shot vacio = board.getShot();
         assertFalse(vacio.isVisible());
 

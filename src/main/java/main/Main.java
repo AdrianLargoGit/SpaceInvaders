@@ -30,7 +30,11 @@ public class Main extends JFrame  {
         add(new Board());
 
         setTitle("Space Invaders");
-        setSize(Commons.BOARD_WIDTH, Commons.BOARD_HEIGHT);
+        // Ponemos el tamaño del juego sin contar los bordes de la ventana. Debido al *2 del metodo
+        // act() de Player antes no se salía, pero consideramos que había que corregirlo y hemos
+        // debido de cambiar setSize() por estas 2 líneas para cumplir requisitos.
+        getContentPane().setPreferredSize(new Dimension(Commons.BOARD_WIDTH, Commons.BOARD_HEIGHT));
+        pack();
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
